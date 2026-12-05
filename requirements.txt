@@ -1,7 +1,15 @@
+# 학습/개발용 (PC). torch/torchvision 은 CUDA 빌드로 별도 설치: README 참고
 numpy
 pandas
 scipy
 scikit-learn
 opencv-python
 matplotlib
+pillow
+pyyaml
+tqdm
+timm
+onnx
+onnxruntime
 pytest
+# torch, torchvision  <- README의 설치 명령 사용

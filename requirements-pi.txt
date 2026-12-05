@@ -1,0 +1,5 @@
+# Raspberry Pi 추론용 (torch 불필요)
+numpy
+pillow
+onnxruntime
+opencv-python-headless

@@ -1,0 +1,24 @@
+# 백태(흰콩) 4등급 분류 학습 설정
+# 데이터 구조: data/raw/baektae/<class>/*.jpg  (콩 1알 크롭 이미지)
+name: baektae
+classes: [premium, purple_spot, split, reject]   # 최상품 / 자주무늬병(간장) / 반쪽·깨짐(두부) / 폐기
+data_dir: data/raw/baektae
+output_dir: models/baektae
+
+img_size: 224
+model: mobilenetv3_large_100     # timm 모델명. 가볍고 Pi 배포에 적합
+pretrained: true                 # 최초 1회 ImageNet 가중치 다운로드
+
+epochs: 30
+batch_size: 64
+lr: 0.001
+weight_decay: 0.0001
+label_smoothing: 0.05
+
+val_frac: 0.15
+test_frac: 0.15
+seed: 42
+num_workers: 4
+device: auto                     # auto | cpu | cuda
+
+reject_threshold: 0.7            # 신뢰도가 이보다 낮으면 "uncertain"(판단 보류)
