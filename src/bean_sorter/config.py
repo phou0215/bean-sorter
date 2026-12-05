@@ -27,6 +27,19 @@ class Config:
     weight_decay: float = 1e-4
     label_smoothing: float = 0.05
 
+    # 과적합 방지
+    drop_rate: float = 0.2          # 분류기 앞 드롭아웃
+    drop_path_rate: float = 0.05    # 확률적 깊이(stochastic depth)
+    aug: str = "standard"           # standard | strong
+    patience: int = 8               # val 균형정확도가 이 epoch 수만큼 개선 없으면 조기 종료
+
+    # 파인튜닝 (소량 데이터)
+    init_checkpoint: str | None = None   # 이전 학습 결과(best.pt)에서 이어서 시작
+    freeze_epochs: int = 0               # 처음 N epoch 은 분류기(head)만 학습
+    backbone_lr_mult: float = 1.0        # 백본 학습률 = lr * 이 값 (파인튜닝은 0.1~0.3 권장)
+    max_per_class: int | None = None     # 클래스당 학습 샘플 수 제한 (소량 데이터 상황 재현)
+    domain_shift: bool = False           # 모든 이미지에 도메인 이동 왜곡을 적용 (시뮬레이션용)
+
     val_frac: float = 0.15
     test_frac: float = 0.15
     seed: int = 42

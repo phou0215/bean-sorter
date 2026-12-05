@@ -50,6 +50,62 @@ def summarize(
     }
 
 
+def diagnose(history: list[dict]) -> list[str]:
+    """학습 곡선으로 과적합/과소적합 징후를 점검하고 조치 힌트를 돌려준다.
+
+    train_acc 는 증강+드롭아웃이 켜진 상태에서 측정되므로 실제보다 낮게 나온다.
+    그래서 격차 기준은 보수적으로 잡았고, 확정이 아닌 '징후'로만 읽어야 한다.
+    """
+    if len(history) < 3:
+        return ["epoch 수가 적어 진단하지 않음"]
+    last = history[-3:]
+    tr = float(np.mean([h["train_acc"] for h in last]))
+    va = float(np.mean([h["val_acc"] for h in last]))
+    best = max(history, key=lambda h: h["val_bal_acc"])
+    notes = [f"최근 3epoch 평균: train_acc={tr:.3f} val_acc={va:.3f} (격차 {tr - va:+.3f})"]
+
+    if tr < 0.80 and va < 0.80:
+        notes.append(
+            "과소적합 징후: train/val 모두 낮음 -> epoch 늘리기, lr 조정, 더 큰 모델(예: efficientnet_b0), "
+            "증강을 standard 로 약화, 라벨 노이즈 점검"
+        )
+    if tr - va > 0.10:
+        notes.append(
+            "과적합 징후: train 이 val 보다 크게 높음 -> aug: strong, drop_rate↑, 데이터 추가, "
+            "backbone_lr_mult↓ / freeze_epochs↑, 더 작은 모델"
+        )
+    vl = [h["val_loss"] for h in history]
+    if len(vl) >= 6 and min(vl) < vl[-1] - 0.05 and history[-1]["train_loss"] < history[len(vl) // 2]["train_loss"]:
+        notes.append(
+            f"val_loss 가 {vl.index(min(vl)) + 1}epoch 이후 다시 상승 -> 과적합 시작. best epoch({best['epoch']}) 체크포인트 사용"
+        )
+    if len(notes) == 1:
+        notes.append("뚜렷한 과적합/과소적합 징후 없음")
+    return notes
+
+
+def plot_history(history: list[dict], path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ep = [h["epoch"] for h in history]
+    fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
+    ax[0].plot(ep, [h["train_loss"] for h in history], label="train")
+    ax[0].plot(ep, [h["val_loss"] for h in history], label="val")
+    ax[0].set(title="loss", xlabel="epoch")
+    ax[0].legend()
+    ax[1].plot(ep, [h["train_acc"] for h in history], label="train (augmented)")
+    ax[1].plot(ep, [h["val_acc"] for h in history], label="val")
+    ax[1].plot(ep, [h["val_bal_acc"] for h in history], label="val balanced")
+    ax[1].set(title="accuracy", xlabel="epoch", ylim=(0, 1.02))
+    ax[1].legend()
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
+
+
 def format_report(summary: dict, classes: list[str]) -> str:
     cm = np.array(summary["confusion_matrix"])
     w = max(len(c) for c in classes) + 2

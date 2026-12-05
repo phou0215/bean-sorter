@@ -1,0 +1,78 @@
+{
+  "clean": {
+    "accuracy": 0.9480048367593712,
+    "balanced_accuracy": 0.9508890876402513
+  },
+  "brightness_x0.6": {
+    "accuracy": 0.9443772672309553,
+    "balanced_accuracy": 0.949422291600486
+  },
+  "brightness_x0.8": {
+    "accuracy": 0.9467956469165659,
+    "balanced_accuracy": 0.9508966526164113
+  },
+  "brightness_x1.25": {
+    "accuracy": 0.9516324062877872,
+    "balanced_accuracy": 0.9541793613217716
+  },
+  "brightness_x1.5": {
+    "accuracy": 0.9347037484885127,
+    "balanced_accuracy": 0.9339213074098716
+  },
+  "contrast_x0.6": {
+    "accuracy": 0.9492140266021766,
+    "balanced_accuracy": 0.9530692405648613
+  },
+  "contrast_x0.8": {
+    "accuracy": 0.9443772672309553,
+    "balanced_accuracy": 0.9480284737866941
+  },
+  "contrast_x1.3": {
+    "accuracy": 0.9455864570737605,
+    "balanced_accuracy": 0.948809536794998
+  },
+  "contrast_x1.6": {
+    "accuracy": 0.9443772672309553,
+    "balanced_accuracy": 0.9455695527301052
+  },
+  "warm_light": {
+    "accuracy": 0.9443772672309553,
+    "balanced_accuracy": 0.9488118296686436
+  },
+  "cool_light": {
+    "accuracy": 0.9480048367593712,
+    "balanced_accuracy": 0.9483476736854946
+  },
+  "blur_r1.0": {
+    "accuracy": 0.9492140266021766,
+    "balanced_accuracy": 0.9537621953948714
+  },
+  "blur_r2.0": {
+    "accuracy": 0.9383313180169287,
+    "balanced_accuracy": 0.9438966464528249
+  },
+  "noise_std10": {
+    "accuracy": 0.9455864570737605,
+    "balanced_accuracy": 0.9500721557663152
+  },
+  "noise_std25": {
+    "accuracy": 0.8706166868198307,
+    "balanced_accuracy": 0.8613149702784856
+  },
+  "jpeg_q30": {
+    "accuracy": 0.9226118500604595,
+    "balanced_accuracy": 0.9248663887064117
+  },
+  "zoom_x1.3": {
+    "accuracy": 0.9419588875453446,
+    "balanced_accuracy": 0.9463680385643751
+  },
+  "gray_background": {
+    "accuracy": 0.9334945586457074,
+    "balanced_accuracy": 0.9345537715958365
+  },
+  "domain_shift(all)": {
+    "accuracy": 0.8996372430471584,
+    "balanced_accuracy": 0.8995070773722994
+  }
+}

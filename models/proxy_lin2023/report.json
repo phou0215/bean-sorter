@@ -1,0 +1,123 @@
+{
+  "best_epoch": 22,
+  "val": {
+    "accuracy": 0.9564691656590084,
+    "balanced_accuracy": 0.9624597689872201,
+    "confusion_matrix": [
+      [
+        178,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        154,
+        5,
+        0
+      ],
+      [
+        4,
+        15,
+        296,
+        4
+      ],
+      [
+        3,
+        2,
+        1,
+        163
+      ]
+    ],
+    "per_class": {
+      "premium": {
+        "recall": 0.9888888888888889,
+        "precision": 0.9621621621621622,
+        "support": 180
+      },
+      "purple_spot": {
+        "recall": 0.9685534591194969,
+        "precision": 0.9005847953216374,
+        "support": 159
+      },
+      "split": {
+        "recall": 0.9278996865203761,
+        "precision": 0.9801324503311258,
+        "support": 319
+      },
+      "reject": {
+        "recall": 0.9644970414201184,
+        "precision": 0.9644970414201184,
+        "support": 169
+      }
+    },
+    "with_reject": {
+      "threshold": 0.7,
+      "coverage": 0.932285368802902,
+      "accuracy_on_accepted": 0.9766536964980544,
+      "rejected": 56
+    }
+  },
+  "test": {
+    "accuracy": 0.9480048367593712,
+    "balanced_accuracy": 0.9508890876402513,
+    "confusion_matrix": [
+      [
+        174,
+        0,
+        1,
+        5
+      ],
+      [
+        1,
+        152,
+        6,
+        0
+      ],
+      [
+        7,
+        12,
+        298,
+        2
+      ],
+      [
+        7,
+        1,
+        1,
+        160
+      ]
+    ],
+    "per_class": {
+      "premium": {
+        "recall": 0.9666666666666667,
+        "precision": 0.9206349206349206,
+        "support": 180
+      },
+      "purple_spot": {
+        "recall": 0.9559748427672956,
+        "precision": 0.9212121212121213,
+        "support": 159
+      },
+      "split": {
+        "recall": 0.9341692789968652,
+        "precision": 0.9738562091503268,
+        "support": 319
+      },
+      "reject": {
+        "recall": 0.9467455621301775,
+        "precision": 0.9580838323353293,
+        "support": 169
+      }
+    },
+    "with_reject": {
+      "threshold": 0.7,
+      "coverage": 0.9407496977025392,
+      "accuracy_on_accepted": 0.9691516709511568,
+      "rejected": 49
+    }
+  },
+  "diagnosis": [
+    "최근 3epoch 평균: train_acc=0.954 val_acc=0.954 (격차 -0.000)",
+    "뚜렷한 과적합/과소적합 징후 없음"
+  ]
+}

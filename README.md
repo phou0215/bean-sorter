@@ -24,7 +24,7 @@ src/bean_sorter/
 tests/             # 합성 데이터 기반 파이프라인 테스트
 data/raw/          # 원본 데이터 (git 제외)
 models/            # 학습 결과 (.pt .onnx 는 git 제외)
-docs/              # 문서 (docs/dataset-baektae.md: 데이터 수집 가이드)
+docs/              # 문서 (LEDGER.md: 작업 원장, dataset-baektae.md: 데이터 수집 가이드)
 ```
 
 ## 설치 (PC, Windows + NVIDIA GPU)
@@ -58,3 +58,24 @@ python -m bean_sorter.infer --model models/baektae/model.onnx --bench 200
 ```
 
 신뢰도가 `reject_threshold`보다 낮은 콩은 `uncertain`(판단 보류)으로 반환한다.
+
+### 임시 대용(proxy) 학습과 파인튜닝
+
+한국 백태 실사진이 모이기 전에는 공개 대두 데이터를 4등급으로 매핑해 파이프라인을 검증한다.
+
+```powershell
+python -m bean_sorter.prepare --src "data/raw/external/soybean_lin2023/extracted/Soybean Seeds" --dst data/raw/proxy_lin2023
+python -m bean_sorter.train  --config configs/proxy_lin2023.yaml
+python -m bean_sorter.robust --config configs/proxy_lin2023.yaml --checkpoint models/proxy_lin2023/best.pt
+
+# 실사진(소량)이 생기면 proxy 모델에서 이어서 파인튜닝
+python -m bean_sorter.train --config configs/finetune_baektae.yaml
+```
+
+> proxy 점수는 대두 데이터 내부 수치이며 한국 백태 성능이 아니다. 진행 상황과 결과는 `docs/LEDGER.md` 참고.
+
+## 데이터 출처
+
+Lin W. et al., "Soybean image dataset for classification", *Data in Brief* (2023),
+DOI [10.17632/v6vzvfszj6.6](https://data.mendeley.com/datasets/v6vzvfszj6/6), CC BY 4.0.
+원본 이미지는 저장소에 포함하지 않는다(`data/raw/` 제외). 4등급 매핑(`prepare.py`)은 변경(modified)에 해당한다.

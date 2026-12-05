@@ -69,16 +69,52 @@ def split_samples(
     return out
 
 
+def limit_per_class(samples: list[Sample], k: int, seed: int) -> list[Sample]:
+    """클래스당 최대 k 그룹만 남긴다 (소량 데이터 상황 재현용)."""
+    rng = random.Random(seed)
+    by_class: dict[int, dict[str, list[Sample]]] = defaultdict(lambda: defaultdict(list))
+    for path, label in samples:
+        by_class[label][group_key(path)].append((path, label))
+    out: list[Sample] = []
+    for label in sorted(by_class):
+        keys = sorted(by_class[label])
+        rng.shuffle(keys)
+        out += [s for key in keys[:k] for s in by_class[label][key]]
+    return out
+
+
 def class_weights(samples: list[Sample], n_classes: int) -> np.ndarray:
     counts = np.bincount([y for _, y in samples], minlength=n_classes).astype(float)
     counts = np.maximum(counts, 1.0)
     return counts.sum() / (n_classes * counts)
 
 
-def build_transforms(img_size: int, train: bool):
+def build_transforms(img_size: int, train: bool, aug: str = "standard"):
     from torchvision import transforms as T
 
+    from .augment import AddGaussianNoise, ChannelGain
+
     norm = T.Normalize(MEAN, STD)
+    if train and aug == "strong":
+        # 소량 데이터 / 촬영 조건 변화 대비: 색온도·밝기·대비·블러·노이즈·가림을 폭넓게 흔든다.
+        # hue 는 거의 건드리지 않는다 (자주무늬병은 색이 핵심 단서).
+        return T.Compose(
+            [
+                T.RandomResizedCrop(img_size, scale=(0.6, 1.0), ratio=(0.85, 1.15)),
+                T.RandomHorizontalFlip(),
+                T.RandomVerticalFlip(),
+                T.RandomApply(
+                    [T.RandomRotation(180, interpolation=T.InterpolationMode.BILINEAR)], p=0.8
+                ),
+                ChannelGain(0.85, 1.15, p=0.8),
+                T.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.15, hue=0.02),
+                T.RandomApply([T.GaussianBlur(5, sigma=(0.1, 1.5))], p=0.3),
+                T.ToTensor(),
+                AddGaussianNoise(0.04, p=0.3),
+                norm,
+                T.RandomErasing(p=0.25, scale=(0.02, 0.08), value=0),
+            ]
+        )
     if train:
         # 콩은 방향이 제각각이므로 회전·뒤집기 증강. 색이 핵심 단서(자주무늬병)라
         # hue 변화는 주지 않고 밝기/대비만 약하게 흔든다.
@@ -106,9 +142,11 @@ def build_transforms(img_size: int, train: bool):
 
 
 class BeanDataset(Dataset):
-    def __init__(self, samples: list[Sample], transform):
+    def __init__(self, samples: list[Sample], transform, pre=None):
+        """pre: 변환 전에 PIL 이미지에 적용할 함수 (도메인 이동/corruption 시뮬레이션용)."""
         self.samples = samples
         self.transform = transform
+        self.pre = pre
 
     def __len__(self) -> int:
         return len(self.samples)
@@ -117,4 +155,6 @@ class BeanDataset(Dataset):
         path, label = self.samples[i]
         with Image.open(path) as im:
             img = im.convert("RGB")
+        if self.pre is not None:
+            img = self.pre(img)
         return self.transform(img), label

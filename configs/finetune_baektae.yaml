@@ -1,0 +1,31 @@
+# 실제 한국 백태 사진(소량)으로 파인튜닝. 대두 proxy 모델에서 이어서 시작한다.
+# 데이터: data/raw/baektae/<class>/*.jpg  (자주무늬병 10~20장 등 소량이어도 동작)
+name: baektae_ft
+classes: [premium, purple_spot, split, reject]
+data_dir: data/raw/baektae
+output_dir: models/baektae_ft
+
+img_size: 224
+model: mobilenetv3_large_100
+pretrained: false
+init_checkpoint: models/proxy_lin2023/best.pt
+
+epochs: 40
+batch_size: 16            # 데이터가 적으면 작게
+lr: 0.0005
+backbone_lr_mult: 0.2     # 백본은 천천히, head 는 정상 속도
+freeze_epochs: 3          # 처음 3epoch 은 head 만 학습해 사전 지식 보존
+weight_decay: 0.0005
+label_smoothing: 0.1
+
+drop_rate: 0.3
+drop_path_rate: 0.1
+aug: strong
+patience: 10
+
+val_frac: 0.2             # 데이터가 적으면 val/test 를 너무 작게 잡지 말 것
+test_frac: 0.2
+seed: 42
+num_workers: 4
+device: auto
+reject_threshold: 0.7

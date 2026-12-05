@@ -1,0 +1,28 @@
+# 공개 대두 데이터(Lin 2023, CC BY 4.0)를 4등급으로 매핑한 임시 대용(proxy) 학습.
+# 데이터 준비: python -m bean_sorter.prepare --src "<extracted>/Soybean Seeds" --dst data/raw/proxy_lin2023
+name: proxy_lin2023
+classes: [premium, purple_spot, split, reject]
+data_dir: data/raw/proxy_lin2023
+output_dir: models/proxy_lin2023
+
+img_size: 224
+model: mobilenetv3_large_100
+pretrained: true
+
+epochs: 25
+batch_size: 64
+lr: 0.001
+weight_decay: 0.0001
+label_smoothing: 0.05
+
+drop_rate: 0.2
+drop_path_rate: 0.05
+aug: strong
+patience: 6
+
+val_frac: 0.15
+test_frac: 0.15
+seed: 42
+num_workers: 4
+device: auto
+reject_threshold: 0.7
